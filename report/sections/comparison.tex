@@ -1,7 +1,7 @@
 \section{Comparison of the three detectors}
 \begin{table}[htbp]
 \centering\small
-\caption{Evaluation results (\%). A dash marks a pending measurement.}
+\caption{Evaluation results across all three detectors (\%).}
 \label{tab:results}
 \begin{tabular}{llrrrr}
 \toprule
@@ -9,11 +9,11 @@ Detector & Split & Matched / Eligible & Mean IoU & mAP50 & mAP50--95 \\
 \midrule
 Faster R-CNN & COCO val & 31,365 / 36,335 (86.32\%) & 82.65 & 67.48 & 46.71 \\
 RetinaNet    & COCO val & 31,565 / 36,335 (86.87\%) & 80.25 & 61.92 & 41.69 \\
-SSD300       & COCO val & --                        & --    & --    & --    \\
+SSD300       & COCO val & 23,736 / 36,335 (65.33\%) & 75.11 & 41.52 & 25.07 \\
 \midrule
 Faster R-CNN & VOC test & 11,788 / 12,032 (97.97\%) & 85.84 & 89.29 & 65.66 \\
 RetinaNet    & VOC test & 11,885 / 12,032 (98.78\%) & 83.90 & 86.63 & 61.29 \\
-SSD300       & VOC test & --                        & --    & --    & --    \\
+SSD300       & VOC test & 11,397 / 12,032 (94.72\%) & 79.52 & 80.09 & 51.03 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -28,51 +28,49 @@ Detector & COCO-20 mAP50 & COCO-20 mAP50--95 & VOC mAP50--95 & Gap (pp) \\
 \midrule
 Faster R-CNN & 74.45 & 52.08 & 65.66 & 13.58 \\
 RetinaNet    & 70.19 & 47.76 & 61.29 & 13.53 \\
-SSD300       & --    & --    & --    & --    \\
+SSD300       & 52.15 & 31.78 & 51.03 & 19.24 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection*{Faster R-CNN vs.\ RetinaNet (interim analysis)}
-\paragraph{Recall versus precision and box quality.}
-A notable pattern appears across both datasets: RetinaNet matches slightly
-\emph{more} ground-truth objects than Faster R-CNN (+200 on COCO val, +97 on
-VOC test), yet scores consistently lower on mean IoU ($-2.39$\,pp on COCO,
-$-1.94$\,pp on VOC), mAP50 ($-5.56$\,pp on COCO, $-2.65$\,pp on VOC), and
-mAP50--95 ($-5.02$\,pp on COCO, $-4.37$\,pp on VOC). RetinaNet's dense
-anchors and higher default cap of 300 detections per image (113.2 saved on
-average per COCO image versus Faster R-CNN's 100-detection cap) raise raw
-recall, but also introduce extra false positives that lower precision.
-Meanwhile, Faster R-CNN's second-stage RoI Align and box-refinement head
-produce tighter boundaries, explaining its roughly 2-point advantage in mean
-IoU on both splits.
+\paragraph{Architecture, recall, and box accuracy.}
+Across both benchmarks, the three detectors follow a consistent ranking:
+\textbf{Faster R-CNN $>$ RetinaNet $>$ SSD300} on mean IoU, mAP50, and
+mAP50--95 (Table~\ref{tab:results}). Faster R-CNN's two-stage design (RPN +
+RoI Align refinement on high-resolution ResNet-50 FPN features) achieves the
+tightest bounding boxes (82.65\% mean IoU on COCO, 85.84\% on VOC). RetinaNet
+matches slightly more objects than Faster R-CNN (+200 on COCO, +97 on VOC)
+thanks to dense FPN anchors and a 300-detection cap, but trails by
+4--5\,pp in mAP due to extra false positives and coarser single-stage box
+regression. SSD300 trails both ResNet-50 FPN models substantially on COCO
+(25.07\% mAP50--95, 65.33\% recall) because it resizes every image to
+$300 \times 300$ and uses a shallower VGG-16 backbone without top-down FPN
+feature fusion, which limits its ability to resolve small or crowded
+instances.
 
-\paragraph{Per-class strengths and cross-dataset shift.}
-In AP50--95, Faster R-CNN outperforms RetinaNet on 77 of 80 COCO classes and
-19 of 20 VOC classes. RetinaNet wins only on \emph{bear} (+2.93\,pp),
-\emph{parking meter} (+2.27\,pp), and \emph{bed} (+0.32\,pp) on COCO, and
-\emph{car} (+0.41\,pp) on VOC. RetinaNet's steepest drops occur on small or
-thin objects such as \emph{toaster} ($-15.88$\,pp), \emph{fork}
-($-12.74$\,pp), \emph{knife} ($-11.42$\,pp), and \emph{toothbrush}
-($-11.36$\,pp) on COCO, and \emph{bottle} ($-11.17$\,pp) and \emph{chair}
-($-7.15$\,pp) on VOC---categories where two-stage RoI Align pooling preserves
-fine spatial detail better than fixed single-stage anchors. Despite these
-differences, Table~\ref{tab:shared20} shows that the detector ranking does
-\emph{not} change across datasets, and restricting COCO to the 20 shared
-classes leaves nearly identical VOC--COCO gaps (13.58\,pp vs.\ 13.53\,pp),
-confirming that scene complexity and annotation differences dominate the gap
-rather than the extra 60 COCO classes alone.
+\paragraph{Cross-dataset shift and model rankings.}
+Table~\ref{tab:shared20} shows that model rankings do \emph{not} change
+between COCO and Pascal VOC, even when restricting COCO to the 20 shared
+classes. However, SSD300 exhibits a noticeably larger VOC--COCO mAP50--95 gap
+(19.24\,pp vs.\ 13.58\,pp for Faster R-CNN and 13.53\,pp for RetinaNet).
+Pascal VOC scenes typically feature larger, more centered objects, which fit
+SSD300's $300 \times 300$ receptive fields much better (94.72\% VOC recall vs.\
+65.33\% on COCO). By contrast, COCO's dense scenes and tiny objects (e.g.,
+\emph{hair drier}, \emph{toaster}, \emph{spoon}) suffer heavily from
+downsampling to $300 \times 300$.
 
 \paragraph{Evidence from the shared scenes.}
-On easy scenes (COCO 20059 and VOC 000243), both detectors classify every
-object with $>98\%$ confidence and IoU $>0.90$, with Faster R-CNN slightly
-tighter on three of the four boxes. On the severely cropped zebra (COCO
-325306), both fail: Faster R-CNN commits to a confident \emph{horse} box
-(0.811 IoU), whereas RetinaNet emits only a 5.39\% \emph{giraffe} box (0.792
-IoU). The backlit aircraft (VOC 002629) best illustrates the architectural
-trade-off: Faster R-CNN outputs one sharp but misclassified \emph{bird} box
-(86.47\%, 0.823 IoU), whereas RetinaNet recovers the true \emph{airplane}
-(70.33\%, 0.708 IoU) at the expense of two overlapping \emph{bird} false
-positives (41.85\% and 31.37\%).
+On clean, well-lit scenes (COCO \texttt{20059} and VOC \texttt{000243}), all
+three detectors achieve $>99\%$ confidence and $>0.90$ IoU with zero false
+positives above 30\%. On the severely cropped zebra (COCO \texttt{325306}),
+all three fail: Faster R-CNN commits to a confident \emph{horse} box (0.811
+IoU), RetinaNet emits only a 5.39\% \emph{giraffe} box (0.792 IoU), and
+SSD300 produces only a 4.36\% \emph{zebra} box at 0.116 IoU. On the backlit
+aircraft (VOC \texttt{002629}), the architectural contrast is sharpest: Faster
+R-CNN localizes the silhouette tightly (0.823 IoU) but misclassifies it as
+\emph{bird} (86.47\%); RetinaNet recovers \emph{airplane} (70.33\%, 0.708 IoU)
+alongside two \emph{bird} false positives (41.85\% and 31.37\%); and SSD300
+drops below the 30\% display threshold altogether, emitting only a 3.04\%
+\emph{airplane} hypothesis (0.701 IoU) due to low-resolution feature loss.
 
-\pending{Add SSD300 measurements to Tables~\ref{tab:results} and~\ref{tab:shared20}, compare all three detectors on the same four scenes, and discuss whether rankings change on COCO vs.\ VOC. Separate training-split rows are omitted here because the 20\,GB COCO train2017 archive was not evaluated on the local machines.}
+\pending{Note: Separate training-split rows are omitted because the 20\,GB COCO train2017 archive was not evaluated.}

@@ -1,4 +1,27 @@
 % Sama Yosri. Remove this section if the bonus is omitted.
 \section{Feature maps (bonus)}
-\pending{Visualize three named layers for one image. Explain how spatial resolution and visible features change with depth.}
-% \scene{ssd300/figures/feature_maps.pdf}{Feature maps from three SSD300 layers.}
+To inspect how SSD300 builds hierarchical representations across scales,
+we visualize activation maps from three layers of increasing depth on the
+same input image (COCO validation image \texttt{20059}, resized to
+$300 \times 300$):
+\begin{enumerate}
+  \item \textbf{Early backbone layer (\texttt{backbone.features[9]}, $75 \times 75$, 128 channels):}
+  After the second pooling stage (\texttt{conv2\_2}), the feature map retains
+  high spatial resolution. Individual channels respond strongly to fine
+  low-level visual cues such as edges, high-contrast zebra stripes, and
+  grass texture, closely preserving the silhouette and spatial layout of the
+  original image.
+  \item \textbf{Mid-level detection layer (\texttt{conv4\_3} / scale 0, $38 \times 38$, 512 channels):}
+  This is SSD300's highest-resolution detection head. Spatial resolution
+  halves, while the receptive field grows to cover object parts. Background
+  grass textures are largely suppressed, and activations concentrate on the
+  bodies and contours of the two zebras, making this layer well suited for
+  localizing small-to-medium objects.
+  \item \textbf{Deep auxiliary detection layer (\texttt{conv8\_2} / scale 2, $10 \times 10$, 512 channels):}
+  After multiple strided convolutions, the feature map drops to
+  $10 \times 10$ cells. Fine edge details disappear completely; each cell
+  aggregates a large receptive field and encodes coarse, high-level semantic
+  presence, peaking in broad blobs centered over each animal.
+\end{enumerate}
+
+\scene{ssd300/figures/feature_maps.pdf}{Feature maps from three SSD300 layers on COCO image 20059, showing the progression from fine edge/texture responses ($75\times 75$) to coarse semantic activations ($10\times 10$).}

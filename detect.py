@@ -10,8 +10,10 @@ from PIL import Image
 from torchvision.models.detection import (
     FasterRCNN_ResNet50_FPN_V2_Weights,
     RetinaNet_ResNet50_FPN_V2_Weights,
+    SSD300_VGG16_Weights,
     fasterrcnn_resnet50_fpn_v2,
     retinanet_resnet50_fpn_v2,
+    ssd300_vgg16,
 )
 
 from datasets import DATA, VOC_CLASSES, coco, voc
@@ -26,6 +28,10 @@ MODELS = {
     "retinanet": (
         retinanet_resnet50_fpn_v2,
         RetinaNet_ResNet50_FPN_V2_Weights.DEFAULT,
+    ),
+    "ssd300": (
+        ssd300_vgg16,
+        SSD300_VGG16_Weights.DEFAULT,
     ),
 }
 

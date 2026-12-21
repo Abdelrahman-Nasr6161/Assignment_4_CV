@@ -1,17 +1,151 @@
 % Sama Yosri. Save PDF figures in report/ssd300/figures/.
 \section{SSD300}
 \subsection{Architecture}
-\pending{Sama Yosri. Explain default boxes, multiscale prediction and the 300 by 300 input. Identify the weights and preprocessing.}
+We use Torchvision's SSD300 VGG16 model with its default pretrained weights
+(\texttt{SSD300\_VGG16\_Weights.DEFAULT}) and built-in image
+transforms~\cite{torchvision-ssd,liu}. Unlike two-stage detectors such as
+Faster R-CNN, Single Shot MultiBox Detector (SSD) is a single-stage
+feed-forward architecture that predicts object categories and bounding-box
+offsets directly in one pass without a region proposal network.
+
+Every input image is resized to a fixed $300 \times 300$ resolution and
+normalized using the weight transform. A truncated VGG-16 backbone (up to
+\texttt{conv4\_3}) extracts high-resolution low-level features, followed by
+converted fully connected layers (\texttt{conv7}) and four auxiliary
+convolutional blocks (\texttt{conv8\_2} through \texttt{conv11\_2}). Together,
+these produce six multiscale feature maps with spatial resolutions
+$38 \times 38$, $19 \times 19$, $10 \times 10$, $5 \times 5$, $3 \times 3$,
+and $1 \times 1$. At every spatial cell of each feature map, SSD places a set
+of default (anchor) boxes with multiple scales and aspect ratios (typically 4
+or 6 boxes per cell, totaling 8,732 default boxes across the six scales).
+Finer feature maps ($38 \times 38$ and $19 \times 19$) have smaller receptive
+fields and detect smaller objects, while coarser maps ($5 \times 5$ down to
+$1 \times 1$) cover larger regions of the image to detect larger objects. Small
+$3 \times 3$ convolutional heads predict per-class confidence scores and
+four box offsets at each cell. During inference, Torchvision filters out
+predictions below a score threshold of 0.01, applies non-maximum suppression
+(IoU threshold 0.45), keeps up to 200 detections per image, and maps the
+predicted boxes back to original pixel coordinates.
 
 \subsection{Results}
-\pending{Fill in the tables in sections/comparison.tex. Discuss matched objects and strong and weak classes on each dataset.}
+SSD300 ran on all 5,000 COCO validation images and 4,952 Pascal VOC test
+images using the same evaluation protocol as Faster R-CNN and RetinaNet. It
+matched 23,736 of 36,335 eligible COCO objects (65.33\%) and 11,397 of 12,032
+VOC objects (94.72\%), saving 995,314 COCO detections above 0.01 (199.1 per
+image; 3.44 at score $\geq 0.30$) and 747,944 VOC detections (151.0 per image;
+2.46 at score $\geq 0.30$). On COCO, AP50--95 peaked for \emph{bear}
+(58.92\%), \emph{train} (56.08\%), and \emph{cat} (54.19\%), and dropped
+sharply on small or thin objects such as \emph{hair drier} (0.00\%, 0 of 11
+matched), \emph{toaster} (0.67\%, 1 of 9 matched), and \emph{spoon} (2.93\%);
+the weakest shared class was \emph{potted plant} (13.07\%, 215 of 342
+matched). On VOC, \emph{bus} (74.35\%), \emph{train} (62.17\%), and
+\emph{cat} (61.99\%) led, while \emph{potted plant} (19.38\%), \emph{bottle}
+(27.72\%), and \emph{chair} (34.19\%) scored lowest.
+Tables~\ref{tab:ssd300-coco-summary} and~\ref{tab:ssd300-voc-summary} summarize
+these results, and Table~\ref{tab:results} compares overall dataset averages.
+
+\clearpage
+\begin{table}[t!]
+\centering\small
+\caption{SSD300 COCO 2017 validation summary (top 5 and bottom 5 of 80 classes by AP50--95, \%).}
+\label{tab:ssd300-coco-summary}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Class & Eligible & Matched & Mean IoU & AP50 & AP50--95 \\
+\midrule
+\multicolumn{6}{l}{\textit{Strongest 5 classes by AP50--95}} \\
+bear & 71 & 61 & 86.94 & 74.68 & 58.92 \\
+train & 190 & 166 & 83.86 & 78.27 & 56.08 \\
+cat & 202 & 192 & 82.70 & 85.58 & 54.19 \\
+toilet & 179 & 158 & 83.26 & 73.63 & 52.19 \\
+bus & 283 & 213 & 86.10 & 66.52 & 51.61 \\
+\addlinespace[2pt]
+\multicolumn{6}{l}{\textit{Weakest 5 classes by AP50--95}} \\
+backpack & 371 & 117 & 69.09 & 9.20 & 3.64 \\
+handbag & 540 & 147 & 68.59 & 7.91 & 3.21 \\
+spoon & 253 & 57 & 70.23 & 6.26 & 2.93 \\
+toaster & 9 & 1 & 90.54 & 0.74 & 0.67 \\
+hair drier & 11 & 0 & -- & 0.00 & 0.00 \\
+\midrule
+\textbf{Dataset (all 80 classes)} & 36,335 & 23,736 & 75.11 & 41.52 & 25.07 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t!]
+\centering\small
+\caption{SSD300 Pascal VOC 2007 test results (all 20 classes, \%).}
+\label{tab:ssd300-voc-summary}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Class & Eligible & Matched & Mean IoU & AP50 & AP50--95 \\
+\midrule
+airplane & 285 & 278 & 80.61 & 84.02 & 55.72 \\
+bicycle & 337 & 321 & 79.46 & 84.80 & 51.53 \\
+bird & 459 & 429 & 78.91 & 80.36 & 46.38 \\
+boat & 263 & 245 & 75.76 & 71.33 & 37.41 \\
+bottle & 469 & 381 & 73.21 & 56.60 & 27.72 \\
+\addlinespace[2pt]
+bus & 213 & 209 & 88.65 & 93.15 & 74.35 \\
+car & 1,201 & 1,155 & 84.04 & 87.05 & 60.52 \\
+cat & 358 & 347 & 84.24 & 91.37 & 61.99 \\
+chair & 756 & 700 & 76.60 & 62.14 & 34.19 \\
+couch & 239 & 233 & 84.77 & 81.17 & 57.46 \\
+\addlinespace[2pt]
+cow & 244 & 240 & 82.93 & 88.15 & 59.43 \\
+dining table & 206 & 201 & 79.41 & 75.02 & 47.67 \\
+dog & 489 & 473 & 83.21 & 89.40 & 59.42 \\
+horse & 348 & 331 & 83.25 & 89.86 & 59.63 \\
+motorcycle & 325 & 311 & 79.72 & 87.07 & 53.24 \\
+\addlinespace[2pt]
+person & 4,528 & 4,367 & 77.83 & 84.52 & 48.29 \\
+potted plant & 480 & 382 & 71.68 & 41.54 & 19.38 \\
+sheep & 242 & 233 & 80.73 & 83.01 & 53.63 \\
+train & 282 & 279 & 83.12 & 90.92 & 62.17 \\
+tv & 308 & 282 & 81.39 & 80.36 & 50.42 \\
+\midrule
+\textbf{Dataset (mAP)} & 12,032 & 11,397 & 79.52 & 80.09 & 51.03 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
 
 \subsection{COCO validation examples}
-\pending{Explain one success and one failure using the boxes, scores and IoUs.}
-% \scene{ssd300/figures/coco_val_20059.pdf}{COCO image 20059.}
-% \scene{ssd300/figures/coco_val_325306.pdf}{COCO image 325306.}
+SSD300 matched 232 of 266 eligible zebras on COCO at IoU $\geq 0.50$,
+reaching 76.92\% AP50 and 49.51\% AP50--95 (mean IoU 80.04\%). Ground truth
+appears on the left and predictions with score $\geq 30\%$ on the right.
+
+\scene{ssd300/figures/coco_val_20059.pdf}{COCO image 20059 (SSD300). Both fully visible zebras are detected with high confidence and no false positives.}
+SSD300 localizes both animals cleanly: the left zebra scores 99.55\% at 0.923
+IoU and the right zebra scores 99.99\% at 0.907 IoU. Large, well-separated
+objects with distinct stripe patterns align well with SSD300's mid-level
+default boxes.
+
+\scene{ssd300/figures/coco_val_325306.pdf}{COCO image 325306 (SSD300). The central zebra is detected, while the truncated zebra on the right edge is missed.}
+The central zebra matches at 99.91\% confidence and 0.894 IoU. However,
+SSD300 misses the heavily cropped zebra at the right border: its best
+overlapping \emph{zebra} prediction reaches only 0.116 IoU with 4.36\%
+confidence, well below both the 0.50 matching threshold and the 30\% display
+threshold. After resizing to $300 \times 300$, the narrow tail sliver
+occupies too few pixels to trigger a strong default-box match.
 
 \subsection{Pascal VOC test examples}
-\pending{Discuss one success and one failure. Use the shared scenes for comparison where possible.}
-% \scene{ssd300/figures/voc_test_000243.pdf}{VOC image 000243.}
-% \scene{ssd300/figures/voc_test_002629.pdf}{VOC image 002629.}
+SSD300 matched 278 of 285 eligible airplanes on VOC test, achieving 84.02\%
+AP50 and 55.72\% AP50--95 (mean IoU 80.61\%).
+
+\scene{ssd300/figures/voc_test_000243.pdf}{VOC image 000243 (SSD300). Clear airplane silhouette against an uncluttered sky.}
+SSD300 detects the aircraft as an \emph{airplane} with 99.78\% confidence
+and 0.924 IoU, producing no false positives above 30\%.
+
+\scene{ssd300/figures/voc_test_002629.pdf}{VOC image 002629 (SSD300). Backlit airplane in front of an eclipse sun; no predictions reach the 30\% display threshold.}
+Unlike Faster R-CNN (which misclassifies the silhouette as a confident
+\emph{bird}) and RetinaNet (which recovers \emph{airplane} at 70.33\%
+alongside two \emph{bird} false positives), SSD300 produces no predictions
+at or above the 30\% display threshold. A low-confidence \emph{airplane}
+prediction does exist at 0.701 IoU, but its score is only 3.04\%. Resizing
+the backlit scene to $300 \times 300$ washes out the faint silhouette edges,
+leaving SSD300 unable to separate the aircraft from the high-contrast solar
+glare with high confidence.
