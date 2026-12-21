@@ -9,7 +9,9 @@ import torch
 from PIL import Image
 from torchvision.models.detection import (
     FasterRCNN_ResNet50_FPN_V2_Weights,
+    RetinaNet_ResNet50_FPN_V2_Weights,
     fasterrcnn_resnet50_fpn_v2,
+    retinanet_resnet50_fpn_v2,
 )
 
 from datasets import DATA, VOC_CLASSES, coco, voc
@@ -20,6 +22,10 @@ MODELS = {
     "fasterrcnn": (
         fasterrcnn_resnet50_fpn_v2,
         FasterRCNN_ResNet50_FPN_V2_Weights.DEFAULT,
+    ),
+    "retinanet": (
+        retinanet_resnet50_fpn_v2,
+        RetinaNet_ResNet50_FPN_V2_Weights.DEFAULT,
     ),
 }
 
@@ -46,27 +52,45 @@ class Detector:
 
     @torch.inference_mode()
     def predict(self, path, allowed=None):
-        with Image.open(path) as image:
-            tensor = self.transform(image.convert("RGB")).to(self.device)
-        output = self.model([tensor])[0]
-        return predictions(output, self.categories, allowed)
+        return self.predict_batch([path], allowed)[0]
+
+    @torch.inference_mode()
+    def predict_batch(self, paths, allowed=None):
+        tensors = []
+        for path in paths:
+            with Image.open(path) as image:
+                tensors.append(self.transform(image.convert("RGB")).to(self.device))
+        outputs = self.model(tensors)
+        return [
+            predictions(output, self.categories, allowed) for output in outputs
+        ]
 
 
-def write_results(detector, samples, destination, allowed=None):
+def batched(iterable, size):
+    while batch := list(islice(iterable, size)):
+        yield batch
+
+
+def write_results(detector, samples, destination, allowed=None, batch_size=1):
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix(".partial")
     count = 0
     with partial.open("w") as stream:
-        for count, sample in enumerate(samples, 1):
-            record = {
-                "image_id": sample.image_id,
-                "image": str(sample.path.relative_to(DATA)),
-                "targets": sample.targets,
-                "predictions": detector.predict(sample.path, allowed),
-            }
-            print(json.dumps(record, allow_nan=False), file=stream)
-            if count % 100 == 0:
-                print(f"{destination.stem} • {count} images", flush=True)
+        for batch in batched(samples, batch_size):
+            batch_preds = detector.predict_batch(
+                [sample.path for sample in batch], allowed
+            )
+            for sample, preds in zip(batch, batch_preds):
+                count += 1
+                record = {
+                    "image_id": sample.image_id,
+                    "image": str(sample.path.relative_to(DATA)),
+                    "targets": sample.targets,
+                    "predictions": preds,
+                }
+                print(json.dumps(record, allow_nan=False), file=stream)
+                if count % 100 == 0:
+                    print(f"{destination.stem} • {count} images", flush=True)
     partial.replace(destination)
     print(f"{count} images → {destination}")
 
@@ -86,13 +110,21 @@ def main():
         choices=["cuda", "cpu"],
         default="cuda" if torch.cuda.is_available() else "cpu",
     )
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=1,
+        help="Images per forward pass (higher values help on GPU)",
+    )
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA unavailable in this environment. Use --device cpu.")
 
-    print(f"{args.model} • {args.device}", flush=True)
+    print(f"{args.model} • {args.device} • batch={args.batch_size}", flush=True)
     detector = Detector(args.model, args.device)
     folder = Path("results") / args.model
     suffix = f"_first{args.limit}" if args.limit else ""
@@ -104,7 +136,7 @@ def main():
         allowed = VOC_CLASSES if dataset == "voc" else None
         destination = folder / f"{dataset}_{split}{suffix}.jsonl"
         try:
-            write_results(detector, samples, destination, allowed)
+            write_results(detector, samples, destination, allowed, args.batch_size)
             classes = allowed or set(detector.categories) - {"__background__", "N/A"}
             save_metrics(destination, classes, args.model, dataset, split)
         except FileNotFoundError as exc:

@@ -1,17 +1,168 @@
-% Lojine Sameh. Save PDF figures in report/retinanet/figures/.
+% Lojine Sameh. PDF figures stored in report/retinanet/figures/.
 \section{RetinaNet}
 \subsection{Architecture}
-\pending{Lojine Sameh. Explain the one-stage detector, feature pyramid and focal loss. Identify the weights and preprocessing.}
+We use Torchvision's RetinaNet ResNet-50 FPN V2 with its default pretrained
+weights and image transforms \cite{torchvision-retinanet}. Unlike Faster
+R-CNN, RetinaNet is a single-stage detector that skips the region proposal
+network and predicts class scores and box offsets directly from dense anchors
+placed across the feature pyramid levels $P_3$ through $P_7$ \cite{lin}. Each
+pyramid level feeds two separate convolutional subnetworks: one classifies
+anchors across object categories using independent sigmoid scores and the
+other regresses box offsets. The model applies the built-in resize and
+normalization transforms, filters detections below a score threshold of 0.05,
+keeps up to 300 detections per image after non-maximum suppression, and maps
+boxes back to original pixel coordinates.
+
+Dense single-stage detectors evaluate tens of thousands of anchors per image,
+mostly background. With standard cross-entropy loss, easy negatives dominate
+the gradient and crowd out foreground examples. RetinaNet addresses this
+imbalance with focal loss \cite{lin}:
+\[
+  \mathrm{FL}(p_t) = -\alpha_t (1 - p_t)^{\gamma} \log(p_t),
+\]
+where $p_t$ is the estimated probability for the true class, $\alpha_t$
+balances foreground and background weights (typically $\alpha = 0.25$), and
+the focusing parameter $\gamma$ (typically $\gamma = 2$) down-weights
+well-classified examples as $p_t \to 1$. Because $(1 - p_t)^{\gamma}$ shrinks
+rapidly for easy negatives, training focuses on hard, misclassified anchors
+without needing a first-stage proposal filter.
+
+\subsection{Evaluator validation}
+Using eleven offline unit tests (\texttt{test\_evaluation.py}), we validated
+the shared evaluator and dataset loaders. They confirm standard IoU and COCO crowd
+coverage (\emph{intersection over prediction area}), single matching per
+eligible target in descending score order, duplicate suppression as false
+positives, exclusion of COCO crowd and VOC difficult objects, exact
+integer-grid 101-point AP interpolation, and pooled matched IoU across
+classes. They also verify VOC's one-based inclusive to zero-based half-open
+box conversion and the six VOC-to-COCO synonyms. A companion script
+(\texttt{combine\_metrics.py}) checks each CSV's \texttt{ALL} row against its
+per-class rows and merges all 80 COCO and 20 VOC rows into
+\texttt{report/combined\_metrics.csv}. Both Faster R-CNN and RetinaNet CSVs
+matched Table~\ref{tab:results} exactly.
 
 \subsection{Results}
-\pending{Fill in the tables in sections/comparison.tex. Discuss matched objects and strong and weak classes on each dataset.}
+RetinaNet ran on all 5,000 COCO validation images and 4,952 Pascal VOC test
+images using the same pretrained weights and evaluation protocol as Faster
+R-CNN. It matched 31,565 of 36,335 eligible COCO objects (86.87\%) and 11,885
+of 12,032 VOC objects (98.78\%), saving 565,845 COCO detections above 0.05
+(113.2 per image; 9.87 at score $\geq 0.30$) and 293,363 VOC detections
+(59.2 per image; 5.29 at score $\geq 0.30$). On COCO, AP50--95 peaked for
+\emph{bear} (72.04\%), \emph{cat} (69.89\%), and \emph{zebra} (68.52\%), and
+was lowest on \emph{hair drier} (10.99\%), \emph{book} (13.44\%), and
+\emph{spoon} (14.86\%); the weakest shared class was \emph{potted plant}
+(24.30\%, 289 of 342 matched). On VOC, \emph{bus} (81.24\%) and \emph{cat}
+(72.61\%) led, while \emph{potted plant} (32.38\%), \emph{boat} (42.71\%),
+and \emph{chair} (44.41\%) scored lowest. Tables~\ref{tab:retinanet-coco-summary}
+and~\ref{tab:retinanet-voc-summary} summarize these results,
+Table~\ref{tab:results} compares overall averages, and
+Appendix~\ref{app:retinanet-classes} plus
+\texttt{report/combined\_metrics.csv} contain the full per-class tables.
+
+\clearpage
+\begin{table}[t!]
+\centering\small
+\caption{RetinaNet COCO 2017 validation summary (top 5 and bottom 5 of 80 classes by AP50--95, \%).}
+\label{tab:retinanet-coco-summary}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Class & Eligible & Matched & Mean IoU & AP50 & AP50--95 \\
+\midrule
+\multicolumn{6}{l}{\textit{Strongest 5 classes by AP50--95}} \\
+bear & 71 & 70 & 87.04 & 95.51 & 72.04 \\
+cat & 202 & 199 & 87.46 & 92.42 & 69.89 \\
+zebra & 266 & 256 & 85.60 & 90.42 & 68.52 \\
+fire hydrant & 101 & 95 & 86.36 & 87.71 & 68.47 \\
+airplane & 143 & 138 & 85.59 & 89.04 & 67.74 \\
+\addlinespace[2pt]
+\multicolumn{6}{l}{\textit{Weakest 5 classes by AP50--95}} \\
+backpack & 371 & 272 & 74.27 & 29.97 & 14.99 \\
+handbag & 540 & 373 & 75.22 & 28.34 & 14.90 \\
+spoon & 253 & 181 & 75.64 & 28.05 & 14.86 \\
+book & 1,129 & 849 & 71.84 & 30.82 & 13.44 \\
+hair drier & 11 & 6 & 70.99 & 16.46 & 10.99 \\
+\midrule
+\textbf{Dataset (all 80 classes)} & 36,335 & 31,565 & 80.25 & 61.92 & 41.69 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t!]
+\centering\small
+\caption{RetinaNet Pascal VOC 2007 test results (all 20 classes, \%).}
+\label{tab:retinanet-voc-summary}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Class & Eligible & Matched & Mean IoU & AP50 & AP50--95 \\
+\midrule
+airplane & 285 & 280 & 84.95 & 94.11 & 66.85 \\
+bicycle & 337 & 330 & 83.60 & 90.40 & 62.35 \\
+bird & 459 & 449 & 83.44 & 88.39 & 58.87 \\
+boat & 263 & 259 & 78.37 & 76.53 & 42.71 \\
+bottle & 469 & 454 & 81.62 & 76.86 & 48.46 \\
+\addlinespace[2pt]
+bus & 213 & 210 & 91.09 & 94.88 & 81.24 \\
+car & 1,201 & 1,198 & 87.42 & 90.21 & 68.03 \\
+cat & 358 & 356 & 88.32 & 93.74 & 72.61 \\
+chair & 756 & 748 & 80.58 & 70.40 & 44.41 \\
+couch & 239 & 238 & 88.81 & 83.45 & 65.90 \\
+\addlinespace[2pt]
+cow & 244 & 243 & 86.98 & 94.17 & 69.01 \\
+dining table & 206 & 206 & 81.41 & 77.13 & 51.52 \\
+dog & 489 & 489 & 86.60 & 91.75 & 67.94 \\
+horse & 348 & 344 & 86.23 & 94.95 & 69.45 \\
+motorcycle & 325 & 325 & 83.99 & 92.87 & 65.31 \\
+\addlinespace[2pt]
+person & 4,528 & 4,489 & 83.03 & 91.37 & 61.70 \\
+potted plant & 480 & 452 & 76.84 & 58.66 & 32.38 \\
+sheep & 242 & 241 & 84.62 & 91.83 & 65.19 \\
+train & 282 & 278 & 86.91 & 92.65 & 69.64 \\
+tv & 308 & 296 & 84.41 & 88.30 & 62.17 \\
+\midrule
+\textbf{Dataset (mAP)} & 12,032 & 11,885 & 83.90 & 86.63 & 61.29 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\clearpage
 
 \subsection{COCO validation examples}
-\pending{Explain one success and one failure using the boxes, scores and IoUs.}
-% \scene{retinanet/figures/coco_val_20059.pdf}{COCO image 20059.}
-% \scene{retinanet/figures/coco_val_325306.pdf}{COCO image 325306.}
+RetinaNet matched 256 of 266 eligible zebras on COCO at IoU $\geq 0.50$,
+reaching 90.42\% AP50 and 68.52\% AP50--95 (mean IoU 85.60\%). As before,
+ground truth appears on the left and predictions with score $\geq 30\%$ on
+the right; evaluation uses all saved detections above 0.05.
+
+\scene{retinanet/figures/coco_val_20059.pdf}{COCO image 20059 (RetinaNet). Both fully visible zebras are localized with high confidence.}
+The detector finds both animals cleanly: the left zebra scores 98.46\% at
+0.953 IoU and the right zebra scores 99.68\% at 0.902 IoU, with no displayed
+false positives. Distinct stripe patterns and clear separation from the grass
+yield strong classification confidence and tight boxes.
+
+\scene{retinanet/figures/coco_val_325306.pdf}{COCO image 325306 (RetinaNet). Only the tail of the second zebra enters the right edge.}
+The central zebra matches cleanly at 99.26\% confidence and 0.925 IoU.
+However, RetinaNet misses the truncated zebra at the right border: no
+\emph{zebra} prediction reaches 0.10 IoU on that target. The only overlapping
+detection is a low-confidence \emph{giraffe} box (5.39\% score, 0.792 IoU),
+which falls below the 30\% display threshold. Extreme edge cropping leaves
+almost no torso or head cues to separate the species.
 
 \subsection{Pascal VOC test examples}
-\pending{Discuss one success and one failure. Use the shared scenes for comparison where possible.}
-% \scene{retinanet/figures/voc_test_000243.pdf}{VOC image 000243.}
-% \scene{retinanet/figures/voc_test_002629.pdf}{VOC image 002629.}
+RetinaNet matched 280 of 285 eligible airplanes on VOC test, achieving
+94.11\% AP50 and 66.85\% AP50--95 (mean IoU 84.95\%). The same pair of scenes
+highlights how independent class scoring affects both recall and false
+positives.
+
+\scene{retinanet/figures/voc_test_000243.pdf}{VOC image 000243 (RetinaNet). Clear silhouette against an uncluttered sky.}
+RetinaNet detects the aircraft as an airplane with 99.92\% confidence and
+0.923 IoU, producing no extra boxes above the 0.05 score threshold.
+
+\scene{retinanet/figures/voc_test_002629.pdf}{VOC image 002629 (RetinaNet). Backlit airplane in front of an eclipse sun. All three predictions above 30\% are drawn; the later \emph{bird} labels cover the \emph{airplane} label.}
+Unlike Faster R-CNN, RetinaNet recovers the true \emph{airplane} class with
+70.33\% confidence and 0.708 IoU, so this object counts as a true positive for
+\emph{airplane}. However, its class-wise predictions simultaneously produce
+two false-positive \emph{bird} boxes above 30\%: one tightly overlapping the
+aircraft (41.85\% confidence, 0.740 IoU) and a larger box spanning the bright
+sun disc beneath it (31.37\% confidence). Those duplicate hypotheses hurt
+precision for \emph{bird} even though the \emph{airplane} recall is preserved.
