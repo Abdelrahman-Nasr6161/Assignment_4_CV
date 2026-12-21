@@ -1,0 +1,150 @@
+\section{Faster R-CNN results by class}\label{app:classes}
+Scores are percentages. Each class reports AP at IoU 0.50 and AP averaged
+over thresholds 0.50 to 0.95. The dataset row reports mAP over all classes.
+Mean IoU pools matched objects at the 0.50 threshold.
+
+\newcommand{\classtable}[2]{%
+  \subsection*{#1}
+  \begingroup
+  \small
+  \renewcommand{\arraystretch}{1.09}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+  \toprule
+  Class & Eligible & Matched & Mean IoU & AP50 & AP50--95 \\
+  \midrule
+  #2
+  \bottomrule
+  \end{tabular*}\par
+  \endgroup
+}
+\classtable{COCO 2017 validation (classes 1--40 of 80)}{
+airplane & 143 & 136 & 87.02 & 89.28 & 68.20 \\
+apple & 236 & 161 & 83.16 & 37.30 & 25.11 \\
+backpack & 371 & 277 & 77.40 & 39.74 & 20.08 \\
+banana & 370 & 299 & 78.44 & 48.60 & 28.58 \\
+baseball bat & 145 & 106 & 81.03 & 65.24 & 37.82 \\
+\addlinespace[2pt]
+baseball glove & 148 & 110 & 81.90 & 67.64 & 43.14 \\
+bear & 71 & 64 & 88.96 & 86.62 & 69.11 \\
+bed & 163 & 147 & 80.53 & 67.89 & 41.92 \\
+bench & 411 & 279 & 79.91 & 45.71 & 30.49 \\
+bicycle & 314 & 252 & 77.48 & 66.01 & 38.27 \\
+\addlinespace[2pt]
+bird & 427 & 299 & 81.93 & 61.14 & 41.01 \\
+boat & 424 & 357 & 76.70 & 60.70 & 32.47 \\
+book & 1,129 & 869 & 74.91 & 38.64 & 19.52 \\
+bottle & 1,013 & 851 & 83.66 & 64.26 & 44.69 \\
+bowl & 623 & 553 & 85.92 & 63.82 & 46.96 \\
+\addlinespace[2pt]
+broccoli & 312 & 260 & 76.29 & 46.56 & 23.51 \\
+bus & 283 & 265 & 88.94 & 86.83 & 71.06 \\
+cake & 310 & 264 & 80.83 & 64.45 & 38.88 \\
+car & 1,918 & 1,715 & 81.78 & 75.69 & 49.74 \\
+carrot & 365 & 283 & 79.49 & 39.14 & 23.45 \\
+\addlinespace[2pt]
+cat & 202 & 197 & 88.44 & 92.60 & 72.02 \\
+cell phone & 262 & 217 & 83.56 & 64.87 & 42.77 \\
+chair & 1,771 & 1,387 & 80.07 & 55.03 & 33.77 \\
+clock & 267 & 237 & 84.81 & 78.45 & 54.46 \\
+couch & 261 & 232 & 84.02 & 67.46 & 45.45 \\
+\addlinespace[2pt]
+cow & 372 & 346 & 86.14 & 83.01 & 61.80 \\
+cup & 895 & 763 & 85.28 & 65.90 & 48.31 \\
+dining table & 695 & 571 & 81.29 & 47.20 & 29.87 \\
+dog & 218 & 199 & 88.81 & 83.94 & 66.45 \\
+donut & 328 & 275 & 86.10 & 66.44 & 51.18 \\
+\addlinespace[2pt]
+elephant & 252 & 242 & 86.50 & 89.70 & 66.64 \\
+fire hydrant & 101 & 92 & 87.91 & 88.17 & 69.56 \\
+fork & 215 & 181 & 80.38 & 67.56 & 43.19 \\
+frisbee & 115 & 109 & 88.04 & 89.28 & 69.18 \\
+giraffe & 232 & 223 & 86.57 & 93.48 & 69.49 \\
+\addlinespace[2pt]
+hair drier & 11 & 6 & 75.91 & 23.14 & 11.86 \\
+handbag & 540 & 374 & 77.88 & 36.95 & 20.31 \\
+horse & 272 & 255 & 85.47 & 86.81 & 63.86 \\
+hot dog & 125 & 87 & 83.16 & 56.39 & 37.88 \\
+keyboard & 153 & 140 & 84.77 & 77.49 & 56.14 \\
+\midrule
+\textbf{Dataset (mAP)} & 36,335 & 31,365 & 82.65 & 67.48 & 46.71 \\
+}
+\clearpage
+\classtable{COCO 2017 validation (classes 41--80 of 80)}{
+kite & 327 & 274 & 82.47 & 69.29 & 46.31 \\
+knife & 325 & 243 & 78.66 & 47.21 & 27.27 \\
+laptop & 231 & 208 & 88.09 & 81.21 & 64.87 \\
+microwave & 55 & 53 & 86.42 & 80.91 & 61.33 \\
+motorcycle & 367 & 337 & 80.06 & 80.93 & 50.31 \\
+\addlinespace[2pt]
+mouse & 106 & 99 & 87.04 & 86.36 & 66.59 \\
+orange & 285 & 224 & 85.31 & 46.55 & 34.71 \\
+oven & 143 & 116 & 81.52 & 60.21 & 38.66 \\
+parking meter & 60 & 46 & 85.61 & 64.27 & 47.04 \\
+person & 10,777 & 10,043 & 83.43 & 86.24 & 59.48 \\
+\addlinespace[2pt]
+pizza & 284 & 242 & 85.98 & 72.70 & 53.99 \\
+potted plant & 342 & 277 & 79.23 & 54.42 & 31.41 \\
+refrigerator & 126 & 109 & 88.06 & 75.74 & 60.47 \\
+remote & 283 & 234 & 81.81 & 61.42 & 39.91 \\
+sandwich & 177 & 137 & 85.36 & 55.99 & 39.04 \\
+\addlinespace[2pt]
+scissors & 36 & 24 & 81.30 & 55.57 & 36.25 \\
+sheep & 354 & 322 & 83.17 & 79.18 & 54.81 \\
+sink & 225 & 196 & 81.40 & 66.64 & 42.97 \\
+skateboard & 179 & 158 & 84.32 & 82.25 & 58.43 \\
+skis & 241 & 191 & 75.33 & 54.61 & 29.37 \\
+\addlinespace[2pt]
+snowboard & 69 & 59 & 81.97 & 62.14 & 44.52 \\
+spoon & 253 & 178 & 80.41 & 40.49 & 25.18 \\
+sports ball & 260 & 210 & 83.97 & 72.57 & 51.71 \\
+stop sign & 75 & 66 & 92.20 & 78.34 & 70.15 \\
+suitcase & 299 & 258 & 82.63 & 70.92 & 46.99 \\
+\addlinespace[2pt]
+surfboard & 267 & 211 & 80.77 & 69.69 & 43.76 \\
+teddy bear & 190 & 167 & 83.33 & 74.20 & 52.00 \\
+tennis racket & 225 & 203 & 84.05 & 85.13 & 57.70 \\
+tie & 252 & 190 & 80.78 & 60.91 & 39.47 \\
+toaster & 9 & 8 & 86.58 & 73.49 & 56.45 \\
+\addlinespace[2pt]
+toilet & 179 & 165 & 87.67 & 83.03 & 63.71 \\
+toothbrush & 57 & 42 & 82.07 & 56.17 & 35.53 \\
+traffic light & 634 & 504 & 76.53 & 60.09 & 31.31 \\
+train & 190 & 182 & 87.09 & 90.09 & 68.72 \\
+truck & 414 & 364 & 83.80 & 62.95 & 42.39 \\
+\addlinespace[2pt]
+tv & 288 & 252 & 87.18 & 78.17 & 58.21 \\
+umbrella & 407 & 342 & 82.04 & 70.71 & 45.54 \\
+vase & 274 & 224 & 84.58 & 59.42 & 41.49 \\
+wine glass & 341 & 270 & 80.28 & 66.58 & 40.82 \\
+zebra & 266 & 257 & 86.51 & 92.49 & 69.48 \\
+\midrule
+\textbf{Dataset (mAP)} & 36,335 & 31,365 & 82.65 & 67.48 & 46.71 \\
+}
+\clearpage
+\classtable{Pascal VOC 2007 test (classes 1--20 of 20)}{
+airplane & 285 & 277 & 86.16 & 95.10 & 68.86 \\
+bicycle & 337 & 333 & 84.94 & 94.80 & 66.56 \\
+bird & 459 & 444 & 85.24 & 91.50 & 63.83 \\
+boat & 263 & 257 & 80.52 & 81.15 & 48.22 \\
+bottle & 469 & 452 & 84.96 & 85.30 & 59.63 \\
+\addlinespace[2pt]
+bus & 213 & 211 & 92.46 & 96.69 & 84.61 \\
+car & 1,201 & 1,187 & 88.37 & 88.12 & 67.62 \\
+cat & 358 & 353 & 89.30 & 94.25 & 74.96 \\
+chair & 756 & 738 & 83.76 & 76.07 & 51.56 \\
+couch & 239 & 237 & 90.42 & 89.19 & 72.46 \\
+\addlinespace[2pt]
+cow & 244 & 240 & 88.06 & 94.54 & 72.19 \\
+dining table & 206 & 206 & 85.39 & 75.94 & 54.84 \\
+dog & 489 & 483 & 88.99 & 93.66 & 74.00 \\
+horse & 348 & 342 & 88.89 & 96.49 & 75.90 \\
+motorcycle & 325 & 319 & 85.81 & 94.16 & 67.80 \\
+\addlinespace[2pt]
+person & 4,528 & 4,458 & 85.11 & 92.46 & 65.46 \\
+potted plant & 480 & 438 & 78.32 & 67.66 & 38.46 \\
+sheep & 242 & 240 & 86.89 & 94.27 & 70.39 \\
+train & 282 & 279 & 87.92 & 94.66 & 73.19 \\
+tv & 308 & 294 & 85.02 & 89.75 & 62.60 \\
+\midrule
+\textbf{Dataset (mAP)} & 12,032 & 11,788 & 85.84 & 89.29 & 65.66 \\
+}

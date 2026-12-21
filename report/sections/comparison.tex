@@ -1,0 +1,27 @@
+\section{Comparison of the three detectors}
+\begin{table}[htbp]
+\centering\small
+\caption{Evaluation results (\%). A dash marks a pending measurement.}
+\label{tab:results}
+\begin{tabular}{llrrr}
+\toprule
+Detector & Split & Mean IoU & mAP50 & mAP50--95 \\
+\midrule
+Faster R-CNN & COCO val & 82.65 & 67.48 & 46.71 \\
+RetinaNet & COCO val & -- & -- & -- \\
+SSD300 & COCO val & -- & -- & -- \\
+\midrule
+Faster R-CNN & VOC test & 85.84 & 89.29 & 65.66 \\
+RetinaNet & VOC test & -- & -- & -- \\
+SSD300 & VOC test & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Faster R-CNN scores 18.95 percentage points higher on VOC than on COCO
+in mAP50--95. Restricting the COCO class average to the 20 shared categories
+raises it to 52.08\%, reducing the gap to 13.58 points. Differences in
+scene content, object size and annotation rules may contribute to the
+remaining gap.
+
+\pending{Compare all three detectors on each split and on the same images. Relate class errors, missed objects and box accuracy to the architectures.}

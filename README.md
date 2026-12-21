@@ -44,3 +44,29 @@ Each CSV has an ALL row and one row per class. Values are fractions from 0 to 1.
 - **AP50_95** averages class AP at ten thresholds from 0.50 through 0.95 in steps of 0.05. **mAP50** and **mAP50_95** average the corresponding scores across classes with eligible ground truth. A present class with no detections scores zero. An absent class has blank AP.
 
 Both datasets use this shared evaluation protocol. The VOC scores use the same 101 recall points as COCO for comparison.
+
+## Annotated examples
+
+After the full evaluation, run `uv run --extra cpu visualize.py` to draw ground truth and detections side by side from the saved JSONL files. No model runs again. Use `--model` with another detector's results folder name to compare the same four images. The default score threshold of 0.30 applies only to the figures.
+
+## Shared LaTeX report
+
+The report starts in [main.tex](report/main.tex). The [compiled draft](report/main.pdf) uses standard pdfLaTeX. Upload [the source ZIP](report/Assignment4_LaTeX.zip) to Overleaf or build locally from the project root with `cd report && latexmk -pdf main.tex`.
+
+| Contributor | Files under report/sections |
+|---|---|
+| Abdel Rahman Nasr | method.tex and fasterrcnn.tex |
+| Lojine Sameh | retinanet.tex |
+| Sama Yosri | ssd300.tex and bonus.tex |
+| Everyone | comparison.tex and references.tex |
+
+Add each model's PDF figures to its own figures directory and uncomment the matching scene commands. To convert newly generated SVGs from the project root, replace `retinanet` as needed and run
+
+```sh
+mkdir -p report/retinanet/figures
+for file in report/retinanet/*.svg; do
+    uvx --from cairosvg cairosvg "$file" -o "report/retinanet/figures/$(basename "$file" .svg).pdf"
+done
+```
+
+Before submission, replace all draft prompts and pending table entries. Remove the bonus section if unused. The [COCO](report/fasterrcnn/coco_val.csv) and [VOC](report/fasterrcnn/voc_test.csv) tables contain the full Faster R-CNN evaluation results.

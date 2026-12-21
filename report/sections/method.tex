@@ -1,0 +1,18 @@
+\section{Datasets and evaluation}
+We evaluate pretrained detectors on all 5,000 images in COCO 2017 validation
+and all 4,952 images in Pascal VOC 2007 test. We use the same weights for both
+datasets without fine-tuning. COCO covers 80 categories. For VOC, we retain
+the 20 shared categories and map six spelling or naming differences, such as
+\emph{aeroplane} to \emph{airplane}. All boxes use original image coordinates.
+
+We match detections to ground truth in descending confidence order within
+each image and class. Each eligible object can match once. We exclude COCO
+crowd regions and VOC difficult objects from the eligible counts. Mean
+intersection over union (IoU) covers matches at $\mathrm{IoU}\geq 0.50$.
+We report match counts alongside this mean because missed objects do not
+contribute to it.
+
+We compute average precision (AP) at 101 recall points for each class.
+The mean across eligible classes gives mAP. We report mAP at an IoU threshold
+of 0.50 and the average over ten thresholds from 0.50 to 0.95 in steps of 0.05.
+Both datasets use this protocol.

@@ -7,17 +7,17 @@ Computer Vision • Team of three • Due Tuesday, 22 December 2026
 - Run python3.12 setup_data.py once for both. Check each box after the script reports ready.
 - [ ] Training results • Use python3.12 setup_data.py --train for COCO train2017 and VOC 2007 trainval (about 20 GB). Evaluate only train IDs for these rows.
 
-## Member 1 | Faster R-CNN and datasets
+## Abdel Rahman Nasr (ID 22010887) | Faster R-CNN and datasets
 - Run Faster R-CNN and explain how its proposal and classification stages work.
 - Prepare COCO 2017 and Pascal VOC 2007 loaders. Share split lists, image IDs, ground-truth boxes and the COCO-to-VOC class mapping, including synonyms.
 - Give everyone the same sample images for an early test. Write the dataset section and check that the submitted code runs from the README.
 
-## Member 2 | RetinaNet and evaluation
+## Lojine Sameh (ID 22011054) | RetinaNet and evaluation
 - Run RetinaNet and explain how focal loss handles the imbalance between foreground and background examples.
 - Validate the shared evaluator. For every model and split, report mean matched IoU and AP per class, then mean matched IoU and mAP per dataset. Use both @0.50 and @0.50–0.95.
 - Check misses and ignored objects. Combine the CSVs with separate rows for all 80 COCO and 20 VOC classes, plus each dataset total.
 
-## Member 3 | SSD300 and visualizations
+## Sama Yosri (ID 22010819) | SSD300 and visualizations
 - Run SSD300 and explain how it detects objects at different scales.
 - Build a shared plotting function. Show ground truth and predictions side by side with labels and confidence scores. Assemble the test image figures and report.
 - For the optional bonus, visualize feature maps from three SSD300 layers for the same image. Label the layers and describe what changes with depth.
@@ -29,4 +29,4 @@ Computer Vision • Team of three • Due Tuesday, 22 December 2026
 ## Team schedule and final review
 - 21 Dec • Agree on splits and test all three models on the same few images before full runs. Use COCO validation and VOC test for evaluation. The PDF also requests training results. Include separate train rows and disclose any sampling or overlap with pretraining.
 - 22 Dec • Write the comparison together. This carries the most marks. Use the same scenes to compare missed objects, false positives and box accuracy. Connect the evidence to architecture and check whether the model rankings change across datasets.
-- Before submission • Member 1 checks code and run instructions. Member 2 checks all results against saved outputs. Member 3 compiles the report, comparison and test images. All three review the final package and nominate one person to submit.
+- Before submission • Abdel Rahman Nasr checks code and run instructions. Lojine Sameh checks all results against saved outputs. Sama Yosri compiles the report, comparison and test images. All three review the final package and nominate one person to submit.

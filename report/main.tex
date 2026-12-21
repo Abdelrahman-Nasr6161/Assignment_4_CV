@@ -1,0 +1,39 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\graphicspath{{fasterrcnn/figures/}{retinanet/figures/}{ssd300/figures/}}
+
+% Search for \pending before submission.
+\title{Computer Vision Assignment 4\\[4pt]\large Object Detection on COCO and Pascal VOC}
+\author{
+  Abdel Rahman Nasr\\[-1pt]\small ID 22010887
+  \and Lojine Sameh\\[-1pt]\small ID 22011054
+  \and Sama Yosri\\[-1pt]\small ID 22010819
+}
+\date{}
+\newcommand{\pending}[1]{\par\textit{[Draft: #1]}\par}
+\newcommand{\scene}[2]{%
+  \begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=0.285\textheight,keepaspectratio]{#1}
+    \caption{#2}
+  \end{figure}}
+
+\begin{document}
+\maketitle
+\input{sections/method}
+\input{sections/fasterrcnn}
+\clearpage
+\input{sections/retinanet}
+\input{sections/ssd300}
+\clearpage
+\input{sections/comparison}
+\input{sections/bonus}
+\input{sections/references}
+\clearpage
+\appendix
+\input{sections/class_metrics}
+\end{document}

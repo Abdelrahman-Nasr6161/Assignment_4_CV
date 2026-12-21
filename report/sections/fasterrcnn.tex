@@ -1,0 +1,51 @@
+% Abdel Rahman Nasr
+\section{Faster R-CNN}
+\subsection{Architecture}
+We use Torchvision's Faster R-CNN ResNet-50 FPN V2 with its default pretrained
+weights and image transforms \cite{torchvision}. ResNet-50 extracts features
+and the feature pyramid represents them at multiple resolutions. In the first
+stage, a region proposal network estimates which regions contain objects
+and adjusts their coordinates \cite{ren}. In the second stage, RoI Align
+extracts features for each proposal. The detection head assigns class scores
+and refines the boxes. Non-maximum suppression removes overlapping duplicates.
+
+\subsection{Results}
+The model matched 31,365 of 36,335 eligible COCO objects and 11,788 of 12,032
+VOC objects. On COCO, AP averaged over the ten thresholds reached 72.02\%
+for cats and 31.41\% for potted plants. On VOC, buses scored 84.61\% and
+potted plants scored 38.46\%. Potted plants were a consistent weakness on
+both splits. Table~\ref{tab:results} gives the dataset averages. Appendix~\ref{app:classes} lists every class.
+
+\clearpage
+\subsection{COCO validation examples}
+Faster R-CNN matched 257 of 266 eligible zebras at an IoU threshold of 0.50.
+The figures show ground truth on the left and predictions on the right.
+We display detections with scores of at least 30\%. Evaluation uses all
+saved detections.
+
+\scene{fasterrcnn/figures/coco_val_20059.pdf}{COCO image 20059. Both zebras are fully visible and separated by grass.}
+The detector identifies both animals despite their different apparent sizes.
+The left box has an IoU of 0.944 and the right box has an IoU of 0.930.
+
+\scene{fasterrcnn/figures/coco_val_325306.pdf}{COCO image 325306. A second zebra is partially visible at the right edge.}
+The central zebra matches at 0.948 IoU. A horse prediction overlaps the
+second zebra at 0.811 IoU. The narrow crop obscures most of the animal's
+outline and stripe pattern, which may explain the classification error.
+None of the lower-confidence zebra predictions matches this animal.
+
+\clearpage
+\subsection{Pascal VOC test examples}
+Faster R-CNN matched 277 of 285 eligible airplanes. The following pair
+illustrates how the detector can localize an object accurately while
+misclassifying it.
+
+\scene{fasterrcnn/figures/voc_test_000243.pdf}{VOC image 000243. The wings and tail are visible against a clear sky.}
+The detector identifies the aircraft as an airplane with 99.82\% confidence.
+The predicted box overlaps the annotation at 0.946 IoU.
+
+\scene{fasterrcnn/figures/voc_test_002629.pdf}{VOC image 002629. The backlit airplane appears as a winged silhouette.}
+The predicted box overlaps the airplane at 0.823 IoU, but the detector
+labels it as a bird with 86.47\% confidence. Backlighting obscures the
+surface details that might distinguish the aircraft from a bird. The
+prediction counts as a false positive for bird and a false negative for
+airplane. This error affects AP but is absent from the mean IoU of matches.
